@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>HỆ THỐNG QUẢN TRỊ - LUXURY 5.3</title>
+    <style>
+        :root { --gold: #ffcc00; --success: #2ecc71; --process: #f1c40f; --bg: #0a0b10; --card: rgba(255, 255, 255, 0.05); }
+        body { background: #0a0b10; color: #fff; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; }
+        .container { max-width: 1150px; margin: 0 auto; }
+        .header { background: var(--card); padding: 25px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .balance-val { color: var(--gold); font-size: 32px; font-weight: 800; text-shadow: 0 0 15px rgba(255,204,0,0.4); }
+        .grid { display: grid; grid-template-columns: 450px 1fr; gap: 25px; }
+        .card { background: var(--card); padding: 25px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); height: fit-content; }
+        h2 { color: var(--gold); font-size: 16px; margin: 0 0 20px 0; text-transform: uppercase; letter-spacing: 1px; border-left: 4px solid var(--gold); padding-left: 15px; }
+        .f-group { margin-bottom: 15px; }
+        label { color: #888; font-size: 11px; margin-bottom: 8px; display: block; text-transform: uppercase; }
+        input, select { width: 100%; padding: 12px; background: rgba(0,0,0,0.7); border: 1px solid #444; color: #fff; border-radius: 10px; outline: none; box-sizing: border-box; font-size: 14px; }
+        .btn-confirm { width: 100%; padding: 18px; background: linear-gradient(135deg, var(--gold), #ff9900); border: none; border-radius: 12px; color: #000; font-weight: bold; cursor: pointer; text-transform: uppercase; margin-top: 10px; font-size: 15px; }
+
+        /* Popup PIN Bảo mật */
+        #pinOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); display: none; justify-content: center; align-items: center; z-index: 10000; }
+        .pin-box { background: #111; padding: 40px; border-radius: 25px; border: 1px solid var(--gold); text-align: center; width: 320px; }
+        .pin-input { font-size: 35px; letter-spacing: 15px; text-align: center; margin: 20px 0; background: #000; border: 1px solid #444; color: var(--gold); width: 100%; }
+
+        table { width: 100%; border-collapse: collapse; }
+        td { padding: 15px 10px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; }
+        .st-success { color: var(--success); font-weight: bold; text-transform: uppercase; }
+        .st-process { color: var(--process); font-weight: bold; animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0.5; } }
+    </style>
+</head>
+<body>
+
+<div id="pinOverlay">
+    <div class="pin-box" id="pinBox">
+        <h3 style="color:var(--gold); margin:0;">XÁC THỰC GIAO DỊCH</h3>
+        <p style="font-size:11px; color:#666; margin-top:10px;">Nhập mã bảo mật để hoàn tất</p>
+        <input type="password" id="pinCode" class="pin-input" maxlength="4" oninput="checkPin(this)">
+        <button onclick="hidePin()" style="background:none; border:none; color:#444; cursor:pointer; text-decoration:underline;">Quay lại</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <div>
+            <div style="color:#888; font-size:12px; margin-bottom: 5px;">SỐ DƯ TÀI KHOẢN NGUỒN</div>
+            <div class="balance-val" id="topBal">... XU</div>
+        </div>
+        <div style="text-align:right">
+            <div style="color:#00ff00; font-size: 13px; font-weight:bold;">● MÁY CHỦ VIP ONLINE</div>
+            <div style="font-size:10px; color:#444">VER 5.3 - SECURE GATEWAY</div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h2>Lệnh chuyển tiền mới</h2>
+            <div class="f-group">
+                <label>Ngân hàng nhận</label>
+                <select id="sBank">
+                    <option>Vietcombank (VCB)</option><option>MB Bank (Quân Đội)</option><option>Techcombank (TCB)</option>
+                    <option>TPBank (Tiên Phong)</option><option>VPBank (Thịnh Vượng)</option><option>Agribank (NN&PTNT)</option>
+                    <option>ACB (Á Châu)</option><option>Momo (Ví Điện Tử)</option><option>Viettel Money</option>
+                    <option>BIDV (Đầu tư & PT)</option><option>VietinBank (Công Thương)</option><option>Sacombank</option>
+                    <option>HDBank</option><option>SHB</option><option>VIB (Quốc tế)</option>
+                    <option>MSB (Hàng Hải)</option><option>SeABank</option><option>OCB (Phương Đông)</option>
+                    <option>Eximbank</option><option>LienVietPostBank</option><option>ABBank (An Bình)</option>
+                    <option>Bac A Bank</option><option>BaoViet Bank</option><option>DongA Bank</option>
+                    <option>GPBank</option><option>Kienlongbank</option><option>Nam A Bank</option>
+                    <option>NCB (Quốc Dân)</option><option>OceanBank</option><option>PGBank</option>
+                    <option>PVcomBank</option><option>Saigonbank</option><option>SCB</option>
+                    <option>Viet A Bank</option><option>VietBank</option><option>VietCapitalBank</option>
+                    <option>Shinhan Bank</option><option>Standard Chartered</option><option>UOB</option>
+                    <option>CIMB Bank</option><option>HSBC</option>
+                </select>
+            </div>
+            <div class="f-group"><label>Số tài khoản / Số điện thoại</label><input type="text" id="iAcc" placeholder="Nhập số tài khoản..."></div>
+            <div class="f-group"><label>Tên người nhận</label><input type="text" id="iName" placeholder="Ví dụ: NGUYEN VAN A"></div>
+            <div class="f-group"><label>Nội dung chuyển tiền</label><input type="text" id="iMsg" value="CHUC ANH EM 8386"></div>
+            <div class="f-group"><label>Số xu chuyển</label><input type="text" id="iAmt" onkeyup="fm(this)" placeholder="0"></div>
+            <button class="btn-confirm" onclick="showPin()">Xác nhận giao dịch</button>
+        </div>
+
+        <div class="card">
+            <h2>Lịch sử giao dịch</h2>
+            <table><tbody id="log"></tbody></table>
+        </div>
+    </div>
+</div>
+
+<script>
+    function getRandomMoney() {
+        return BigInt(Math.floor(Math.random() * (10000000000 - 3000000000 + 1)) + 3000000000);
+    }
+    let currentBalance = getRandomMoney();
+
+    function fm(o) {
+        let v = o.value.replace(/\D/g, "");
+        if (v !== "") o.value = BigInt(v).toLocaleString('en-US');
+    }
+
+    function updateDisplay() {
+        document.getElementById('topBal').innerText = currentBalance.toLocaleString('en-US') + " XU";
+    }
+
+    function showPin() {
+        if(!document.getElementById('iAmt').value || document.getElementById('iAmt').value === "0") return;
+        document.getElementById('pinOverlay').style.display = 'flex';
+        document.getElementById('pinCode').value = ""; document.getElementById('pinCode').focus();
+    }
+
+    function hidePin() { document.getElementById('pinOverlay').style.display = 'none'; }
+
+    function checkPin(el) {
+        if (el.value.length === 4) {
+            if (el.value === "0902") { hidePin(); send(); } 
+            else { el.value = ""; }
+        }
+    }
+
+    function send() {
+        const amtVal = BigInt(document.getElementById('iAmt').value.replace(/,/g, ""));
+        const msg = document.getElementById('iMsg').value;
+        const bank = document.getElementById('sBank').value;
+        const acc = document.getElementById('iAcc').value;
+
+        if(amtVal > currentBalance) { alert("Số dư không đủ!"); return; }
+
+        currentBalance -= amtVal;
+        updateDisplay();
+
+        const id = "s" + Date.now();
+        const row = `<tr>
+            <td>
+                <b style="color:var(--gold)">${bank}</b><br>
+                <small style="color:#aaa">${acc}</small><br>
+                <i style="font-size:10px; color:#555">${msg}</i>
+            </td>
+            <td style="color:#ff5555; font-weight:bold; text-align:right">-${amtVal.toLocaleString('en-US')}</td>
+            <td style="text-align:right"><span id="${id}" class="st-process">Đang xử lý</span></td>
+        </tr>`;
+        document.getElementById('log').innerHTML = row + document.getElementById('log').innerHTML;
+
+        // Tạo độ trễ ngẫu nhiên từ 5 đến 8 giây
+        const delay = Math.floor(Math.random() * 3000) + 5000;
+        setTimeout(() => {
+            document.getElementById(id).innerText = "Thành công";
+            document.getElementById(id).className = "st-success";
+        }, delay);
+
+        if (currentBalance < 1000000n) {
+            setTimeout(() => { currentBalance = getRandomMoney(); updateDisplay(); }, 300);
+        }
+        document.getElementById('iAmt').value = "";
+    }
+
+    updateDisplay();
+</script>
+</body>
+</html>
